@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Мастерская формы — демо Telegram Mini App для онлайн-записи</title>
+  <meta name="description" content="Интерактивное демо Telegram Mini App: выбор услуг, живое расписание мастеров, цифровая карта лояльности и отправка заявки в бот администратора.">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand-mark" href="#opening" aria-label="Мастерская формы — демо Mini App">
+        <span class="brand-mark__icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="3"></circle>
+            <circle cx="6" cy="18" r="3"></circle>
+            <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+            <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+            <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+          </svg>
+        </span>
+        <span class="brand-mark__text">
+          <span class="brand-mark__title">Мастерская формы</span>
+          <span class="brand-mark__sub">Демо Mini App записи</span>
+        </span>
+      </a>
+
+      <div class="site-header__actions">
+        <span class="demo-pill">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          Демо-режим
+        </span>
+        <a class="header-link" href="https://yabl1ch.github.io/studio/" target="_blank" rel="noopener noreferrer">
+          Портфолио студии
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="opening" class="stage">
+    <section class="tma-column" aria-label="Интерактивный макет Telegram Mini App">
+      <div class="tma-shell">
+        <div class="tma-topbar">
+          <div class="tma-topbar__left">
+            <div class="tma-topbar__avatar" aria-hidden="true">М</div>
+            <div class="tma-topbar__meta">
+              <span class="tma-topbar__name">Мастерская формы</span>
+              <span class="tma-topbar__handle">демо · sendData()</span>
+            </div>
+          </div>
+          <span class="tma-topbar__status" id="tmaStatusBadge">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            Открыто
+          </span>
+        </div>
+
+        <div class="tma-viewport" id="tmaViewport">
+          <!-- Tab 1: Services -->
+          <div class="tma-panel tma-panel--active" id="panel-services" role="tabpanel" aria-labelledby="nav-services">
+            <div class="tma-panel__head">
+              <h2 class="tma-panel__title">Услуги</h2>
+              <span class="tma-panel__meta" id="servicesCountLabel">8 позиций</span>
+            </div>
+
+            <div class="category-strip" id="categoryStrip" role="tablist" aria-label="Категории услуг"></div>
+            <div class="service-list" id="serviceList"></div>
+          </div>
+
+          <!-- Tab 2: Booking -->
+          <div class="tma-panel" id="panel-booking" role="tabpanel" aria-labelledby="nav-booking">
+            <div class="tma-panel__head">
+              <h2 class="tma-panel__title">Запись</h2>
+              <span class="tma-panel__meta" id="bookingStepMeta">Шаг 2 из 2</span>
+            </div>
+
+            <div class="edit-banner edit-banner--hidden" id="editBanner">
+              <span id="editBannerText">Перенос записи</span>
+              <button type="button" class="text-link-btn" id="cancelEditBtn">Отменить перенос</button>
+            </div>
+
+            <div class="recap-box">
+              <div class="recap-box__info">
+                <div class="recap-box__label">Выбранные услуги</div>
+                <div class="recap-box__items" id="recapItems">Услуги не выбраны</div>
+                <div class="recap-box__sub" id="recapTotals">0 ₽ · 0 мин</div>
+              </div>
+              <button type="button" class="text-link-btn" id="changeServicesBtn">Изменить</button>
+            </div>
+
+            <div class="field-group">
+              <div class="field-group__label">
+                <span>Мастер</span>
+                <span class="field-group__hint">3 специалиста</span>
+              </div>
+              <div class="master-list" id="masterList"></div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-group__label">
+                <span>Дата</span>
+                <span class="field-group__hint">7 ближайших дней</span>
+              </div>
+              <div class="date-strip" id="dateStrip"></div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-group__label">
+                <span>Свободные окна</span>
+                <span class="field-group__hint" id="freeSlotsCount">Проверка...</span>
+              </div>
+              <div class="slot-grid" id="slotGrid"></div>
+            </div>
+
+            <form id="bookingForm" novalidate>
+              <div class="form-stack">
+                <div class="input-wrap">
+                  <label class="input-wrap__label" for="clientName">Имя</label>
+                  <input class="text-input" id="clientName" name="clientName" type="text" autocomplete="name" placeholder="Как к вам обращаться">
+                </div>
+                <div class="input-wrap">
+                  <label class="input-wrap__label" for="clientPhone">Телефон для связи</label>
+                  <input class="text-input" id="clientPhone" name="clientPhone" type="tel" autocomplete="tel" placeholder="+7 916 400-22-18">
+                </div>
+                <div class="input-wrap">
+                  <label class="input-wrap__label" for="clientComment">Комментарий мастеру</label>
+                  <textarea class="text-area" id="clientComment" name="clientComment" placeholder="Пожелания по форме, длине или напитку"></textarea>
+                </div>
+              </div>
+
+              <p class="form-error form-error--hidden" id="bookingError" role="alert"></p>
+
+              <button type="submit" class="btn-primary btn-primary--accent btn-primary--full" id="submitBookingBtn">
+                Подтвердить запись
+              </button>
+            </form>
+
+            <div class="confirm-card confirm-card--hidden" id="confirmCard" role="status" aria-live="polite">
+              <div class="confirm-card__head">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                <span id="confirmTitle">Запись создана</span>
+              </div>
+              <p class="confirm-card__text" id="confirmText">Данные сохранены в браузере и подготовлены к отправке через Telegram.WebApp.sendData().</p>
+              <div class="confirm-card__actions">
+                <button type="button" class="mini-btn" id="goToAccountBtn">К моим записям</button>
+                <button type="button" class="mini-btn" id="toggleMobileJsonBtn">Показать JSON</button>
+              </div>
+            </div>
+
+            <div class="mobile-payload-box" id="mobilePayloadBox">
+              <div class="mobile-payload-box__title">Telegram.WebApp.sendData(payload)</div>
+              <pre class="mobile-payload-box__pre" id="mobilePayloadPre"></pre>
+            </div>
+          </div>
+
+          <!-- Tab 3: My Bookings & Loyalty -->
+          <div class="tma-panel" id="panel-account" role="tabpanel" aria-labelledby="nav-account">
+            <div class="tma-panel__head">
+              <h2 class="tma-panel__title">Записи и карта</h2>
+              <span class="tma-panel__meta" id="accountCountLabel">1 визит</span>
+            </div>
+
+            <div class="loyalty-card" aria-label="Цифровая карта лояльности">
+              <div class="loyalty-card__top">
+                <div>
+                  <div class="loyalty-card__eyebrow">Карта гостя</div>
+                  <h3 class="loyalty-card__title" id="loyaltyHeadline">4 из 6 визитов</h3>
+                </div>
+                <span class="loyalty-card__count" id="loyaltyBadge">Осталось 2</span>
+              </div>
+
+              <div class="stamps-grid" id="stampsGrid"></div>
+
+              <div class="loyalty-card__foot">
+                <span id="loyaltySubtext">До бесплатной укладки</span>
+                <button type="button" class="loyalty-redeem-btn" id="redeemBtn" hidden>Списать подарок</button>
+              </div>
+            </div>
+
+            <div class="field-group__label">
+              <span>Актуальные записи</span>
+              <span class="field-group__hint">localStorage</span>
+            </div>
+            <div class="booking-list" id="bookingList"></div>
+          </div>
+        </div>
+
+        <div class="cart-bar cart-bar--hidden" id="cartBar">
+          <div class="cart-bar__summary">
+            <span class="cart-bar__price" id="cartPrice">0 ₽</span>
+            <span class="cart-bar__detail" id="cartDetail">0 услуг · 0 мин</span>
+          </div>
+          <button type="button" class="btn-primary btn-primary--accent" id="goToBookingBtn">
+            Выбрать время
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <nav class="tma-nav" role="tablist" aria-label="Разделы приложения">
+          <button type="button" class="tma-nav__btn tma-nav__btn--active" id="nav-services" role="tab" aria-selected="true" aria-controls="panel-services" data-tab="services">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="8" y1="6" x2="21" y2="6"></line>
+              <line x1="8" y1="12" x2="21" y2="12"></line>
+              <line x1="8" y1="18" x2="21" y2="18"></line>
+              <line x1="3" y1="6" x2="3.01" y2="6"></line>
+              <line x1="3" y1="12" x2="3.01" y2="12"></line>
+              <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+            <span class="tma-nav__label">Услуги</span>
+          </button>
+
+          <button type="button" class="tma-nav__btn" id="nav-booking" role="tab" aria-selected="false" aria-controls="panel-booking" data-tab="booking">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span class="tma-nav__label">Запись</span>
+          </button>
+
+          <button type="button" class="tma-nav__btn" id="nav-account" role="tab" aria-selected="false" aria-controls="panel-account" data-tab="account">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+            <span class="tma-nav__badge" id="navAccountBadge">1</span>
+            <span class="tma-nav__label">Мои записи</span>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <aside class="overview" aria-label="Описание решения для владельцев бизнеса">
+      <div class="overview__eyebrow reveal-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+          <line x1="12" y1="18" x2="12.01" y2="18"></line>
+        </svg>
+        Для барбершопов, салонов и студий
+      </div>
+
+      <h1 class="overview__title reveal-item">Запись и карта гостя прямо внутри Telegram</h1>
+
+      <p class="overview__lead reveal-item">
+        Клиенту не нужно скачивать отдельное приложение или ждать ответа администратора в чате. Он выбирает услуги, видит свободные окна нужного мастера и забирает штампы в карту лояльности за пару касаний. Интерактивное приложение работает по-настоящему — покликайте вкладки, соберите визит и посмотрите JSON, который уходит в бот.
+      </p>
+
+      <div class="metrics-row reveal-item">
+        <div class="metric-item">
+          <div class="metric-item__val">30 с</div>
+          <div class="metric-item__lbl">средний путь гостя до подтверждения окна</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-item__val">0 ₽</div>
+          <div class="metric-item__lbl">комиссии с повторной записи через своего бота</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-item__val">3 вкладки</div>
+          <div class="metric-item__lbl">прайс, запись и карта штампов без лишнего шума</div>
+        </div>
+      </div>
+
+      <div class="inspector reveal-item" aria-label="Предпросмотр данных для Telegram-бота">
+        <div class="inspector__head">
+          <span class="inspector__title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+            Пакет для бота администратора
+          </span>
+          <span class="inspector__method" id="payloadStateLabel">Черновик</span>
+        </div>
+        <pre class="inspector__code" id="desktopPayloadPre">{}</pre>
+        <div class="inspector__foot">
+          <span>Передаётся через <code>Telegram.WebApp.sendData()</code> или webhook на сервер</span>
+          <button type="button" class="copy-btn" id="copyPayloadBtn">Скопировать JSON</button>
+        </div>
+      </div>
+
+      <section class="ledger-section reveal-item" aria-labelledby="ledgerTitle">
+        <h2 class="section-heading" id="ledgerTitle">Что закрывает Mini App</h2>
+        <div class="ledger-grid">
+          <div class="ledger-item">
+            <span class="ledger-item__icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </span>
+            <div>
+              <h3 class="ledger-item__title">Живое расписание без накладок</h3>
+              <p class="ledger-item__desc">У каждого мастера свой график и занятые окна. Подтверждённый визит сразу закрывает слот для других клиентов.</p>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <span class="ledger-item__icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </span>
+            <div>
+              <h3 class="ledger-item__title">Карта штампов в телефоне</h3>
+              <p class="ledger-item__desc">Пластиковые карточки теряются, а счётчик визитов всегда под рукой. Можно начислять бонусы за 5-ю, 6-ю или любую услугу.</p>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <span class="ledger-item__icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </span>
+            <div>
+              <h3 class="ledger-item__title">Уведомления и перенос</h3>
+              <p class="ledger-item__desc">Гость сам переносит или отменяет визит в один клик, а администратор получает готовое сообщение с именем, телефоном и суммой.</p>
+            </div>
+          </div>
+
+          <div class="ledger-item">
+            <span class="ledger-item__icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+              </svg>
+            </span>
+            <div>
+              <h3 class="ledger-item__title">Адаптив под ваш бренд</h3>
+              <p class="ledger-item__desc">Подставляем вашу палитру, логотип, категории услуг и мастеров. На телефоне интерфейс занимает экран от края до края.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="faq-section reveal-item" aria-labelledby="faqTitle">
+        <h2 class="section-heading" id="faqTitle">Вопросы перед запуском</h2>
+        <div class="accordion" id="faqAccordion">
+          <div class="accordion__item accordion__item--open">
+            <button type="button" class="accordion__trigger" aria-expanded="true">
+              <span>Можно подключить к Google Таблицам или CRM?</span>
+              <span class="accordion__icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </span>
+            </button>
+            <div class="accordion__panel">
+              <div class="accordion__inner">
+                <div class="accordion__body">Да. В базовой версии заявки прилетают администратору в Telegram-бот и дублируются в Google Таблицу. Если уже используете Yclients, DIKIDI или Altegio, свяжем расписание через API или webhook.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion__item">
+            <button type="button" class="accordion__trigger" aria-expanded="false">
+              <span>Сколько времени занимает сборка под мой бизнес?</span>
+              <span class="accordion__icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </span>
+            </button>
+            <div class="accordion__panel">
+              <div class="accordion__inner">
+                <div class="accordion__body">Упаковка прайса, мастеров, графиков и карты лояльности занимает от 3 до 5 рабочих дней. Если нужна онлайн-оплата ЮKassa или админ-панель для управляющего, закладываем ещё 4–6 дней.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion__item">
+            <button type="button" class="accordion__trigger" aria-expanded="false">
+              <span>Подойдёт ли это для клиники, автостудии или мастера на дому?</span>
+              <span class="accordion__icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </span>
+            </button>
+            <div class="accordion__panel">
+              <div class="accordion__inner">
+                <div class="accordion__body">Структура универсальна: меняются названия вкладок, категории услуг и логика слотов. Для автостудии вместо мастера можно выбрать бокс, а для маникюра или стоматологии — длительность процедуры и врача.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion__item">
+            <button type="button" class="accordion__trigger" aria-expanded="false">
+              <span>Будут ли ежемесячные платежи за приложение?</span>
+              <span class="accordion__icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </span>
+            </button>
+            <div class="accordion__panel">
+              <div class="accordion__inner">
+                <div class="accordion__body">Код передаётся вам целиком. Фронтенд живёт на бесплатном статическом хостинге (GitHub Pages или Cloudflare Pages), а бот при необходимости работает на недорогом VPS от 250–400 ₽ в месяц.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="cta-strip reveal-item">
+        <div class="cta-strip__text">
+          <h2 class="cta-strip__title">Запустить такое же приложение</h2>
+          <p class="cta-strip__sub">Соберу под ваш прайс, цвета и Telegram-бот с проверкой на iOS и Android.</p>
+        </div>
+        <a class="btn-primary" href="https://yabl1ch.github.io/studio/" target="_blank" rel="noopener noreferrer">
+          Открыть портфолио
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </a>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <span>Демонстрационное приложение · портфолио <a class="site-footer__link" href="https://yabl1ch.github.io/studio/" target="_blank" rel="noopener noreferrer">https://yabl1ch.github.io/studio/</a></span>
+      <span>Вымышленный бренд «Мастерская формы» · данные хранятся локально в браузере</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/vendor/lenis.min.js"></script>
+  <script src="assets/js/site.js"></script>
+</body>
+</html>
